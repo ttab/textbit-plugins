@@ -2,6 +2,7 @@ import type { TBPluginInitFunction } from '@ttab/textbit'
 import { TableIcon } from 'lucide-react'
 import { actionHandler } from './lib/actionHandler'
 import { buildComponentEntry } from './componentEntry'
+import { transformTvListing, revertTvListing } from './codec'
 
 export const TVListing: TBPluginInitFunction = (options) => {
   return {
@@ -23,6 +24,10 @@ export const TVListing: TBPluginInitFunction = (options) => {
         }
       }
     ],
-    componentEntry: buildComponentEntry()
+    componentEntry: buildComponentEntry(),
+    codec: {
+      toElement: transformTvListing,
+      fromElement: revertTvListing
+    }
   }
 }

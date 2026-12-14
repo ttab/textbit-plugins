@@ -1,10 +1,12 @@
 import type { TBComponentProps } from '@ttab/textbit'
+import { useReadOnly } from 'slate-react'
 import { Element, Transforms } from 'slate'
 import { parseCropString, parseFocusString } from '../../components/CropDialog/softcrop-lib'
 import { useRef } from 'react'
 import { VisualCrop } from '../../components/CropDialog/VisualCrop'
 import { VisualFocus } from '../../components/CropDialog/VisualFocus'
 import { CropDialog } from '../../components/CropDialog/CropDialog'
+import { displayUrl } from '../lib/displayUrl'
 
 export const TTVisualImage = ({ editor, children, rootNode, options }: TBComponentProps) => {
   const { properties = { href: '' } } = Element.isElement(rootNode) ? rootNode : {}
@@ -13,22 +15,24 @@ export const TTVisualImage = ({ editor, children, rootNode, options }: TBCompone
   const focusStr = properties?.focus as string || undefined
   const cropStr = properties?.crop as string || undefined
   const imgContainerRef = useRef<HTMLDivElement>(null)
+  const readOnly = useReadOnly()
 
   const crop = parseCropString(cropStr)
   const focus = parseFocusString(focusStr)
 
-  // Property added either when adding a tt/visual or when transforming
-  // This volatile and will only be added to the collaborative state, _not_ persisted.
-  const proxy = properties.proxy as string
+  // Built when shown rather than stored, so the shared editor value carries no
+  // deployment's address; a stored proxy is only used when no base path is given.
+  const baseUrl = typeof options?.baseUrl === 'string' ? options.baseUrl : undefined
+  const src = displayUrl(baseUrl, href) ?? (properties.proxy as string | undefined) ?? href
 
   return (
     <div contentEditable={false}>
       <div
         ref={imgContainerRef}
-        draggable={true}
+        draggable={!readOnly}
         className='relative rounded rounded-xs overflow-hidden'
       >
-        <img width='100%' src={proxy || href} />
+        <img width='100%' src={src} />
 
         {!!options?.enableCrop &&
           <>
@@ -39,7 +43,7 @@ export const TTVisualImage = ({ editor, children, rootNode, options }: TBCompone
             {focus && <VisualFocus focus={focus}/>}
 
             <CropDialog
-              src={proxy || href}
+              src={src}
               area={crop}
               point={focus}
               onChange={({crop, focus}) => {

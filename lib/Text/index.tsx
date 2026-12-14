@@ -2,6 +2,7 @@ import type { TBPluginInitFunction } from '@ttab/textbit'
 import type { Element } from 'slate'
 import { Text as TextComponent } from './components'
 import { getTextStyles } from './textStyles'
+import { transformText, revertText } from './codec'
 
 export const Text: TBPluginInitFunction = (options) => {
   const placeholder = (element: Element) => {
@@ -43,6 +44,10 @@ export const Text: TBPluginInitFunction = (options) => {
         allowBreak: !options?.singleLine,
         allowSoftBreak: !options?.singleLine
       }
+    },
+    codec: {
+      toElement: transformText,
+      fromElement: revertText
     },
     actions: getTextStyles(options || {})
   }

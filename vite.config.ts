@@ -12,7 +12,7 @@ export default defineConfig({
   logLevel: 'warn',
   plugins: [
     react(),
-    dts({ bundleTypes: true })
+    dts({ bundleTypes: true, tsconfigPath: './tsconfig.build.json' })
   ],
   resolve: {
     alias: {
@@ -34,7 +34,11 @@ export default defineConfig({
     target: 'esnext',
     minify: true,
     lib: {
-      entry: resolve(import.meta.dirname, join('lib', 'index.ts')),
+      entry: {
+        index: resolve(import.meta.dirname, join('lib', 'index.ts')),
+        codecs: resolve(import.meta.dirname, join('lib', 'codecs.ts')),
+        codecKit: resolve(import.meta.dirname, join('lib', 'codecKit.ts'))
+      },
       formats: ['es', 'cjs']
     },
     rollupOptions: {

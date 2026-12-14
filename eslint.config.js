@@ -3,6 +3,7 @@ import reactPlugin from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
+import { throwChecks } from '../../eslint.config.base.mjs'
 
 export default [
   { ignores: ['dist', '*/**/test.*'] },
@@ -47,6 +48,12 @@ export default [
       }],
       'react/jsx-indent': ['error', 2],
       'react/jsx-indent-props': ['error', 2]
+    }
+  },
+  {
+    files: ['__tests__/**', 'tests/**'],
+    rules: {
+      'no-restricted-syntax': ['error', ...throwChecks]
     }
   }
 ]

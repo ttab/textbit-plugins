@@ -1,4 +1,5 @@
 import type { TBComponentProps } from '@ttab/textbit'
+import { useReadOnly } from 'slate-react'
 import type { TBElement } from '@ttab/textbit'
 import { XIcon, FileTypeCornerIcon } from 'lucide-react'
 import type { PropsWithChildren } from 'react'
@@ -7,13 +8,17 @@ import { cn } from '../../cn'
 
 export const PrintText = ({ children, editor, element }: TBComponentProps & PropsWithChildren) => {
   const isFirst = !!editor && !!element && (editor.children as TBElement[])[0]?.id === element.id
+  const readOnly = useReadOnly()
 
   return (
     <div className={cn('border rounded', !isFirst && 'mt-3')}>
       <div
         contentEditable={false}
-        draggable={true}
-        className='flex items-center justify-between bg-slate-300 dark:bg-slate-900 p-2 cursor-grab'
+        draggable={!readOnly}
+        className={cn(
+          'flex items-center justify-between bg-slate-300 dark:bg-slate-900 p-2',
+          !readOnly && 'cursor-grab'
+        )}
       >
         <div className='flex items-end gap-2'>
           <FileTypeCornerIcon size={15} />

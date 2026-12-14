@@ -2,9 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { consume } from '../../lib/TTVisual/lib/consume'
 import type { TBResource } from '@ttab/textbit'
 import type { Editor } from 'slate'
+import { errorMatching } from '../../../../testing/errorMatching'
 
-// A JSON input lets us test consume() end-to-end without going through the
-// network-dependent `new Image()` image-resolution path.
 const jsonInput: TBResource = {
   data: JSON.stringify({
     type: 'tt/picture',
@@ -19,16 +18,16 @@ const jsonInput: TBResource = {
   source: ''
 }
 
-describe('TTVisual consume', () => {
+describe('TTVisual consume, fed json to skip the network image path', () => {
   it('throws if input is an array', async () => {
     await expect(consume({ input: [jsonInput], editor: {} as Editor })).rejects.toThrow(
-      /expected string for consumation, not a list/
+      errorMatching(/expected string for consumation, not a list/)
     )
   })
 
   it('throws if input.data is not a string', async () => {
     await expect(consume({ input: { ...jsonInput, data: 123 } as unknown as TBResource, editor: {} as Editor })).rejects.toThrow(
-      /expected string for consumation/
+      errorMatching(/expected string for consumation/)
     )
   })
 
@@ -46,11 +45,7 @@ describe('TTVisual consume', () => {
     expect(data.properties.byline).toBe('Photographer')
   })
 
-  it('produces the image child with class: void (must match plugin declaration)', async () => {
-    // Regression test for the bug where consume() emitted the image child as
-    // class: 'block' while the plugin registered it as class: 'void'. The
-    // mismatch caused normalizeTTVisual to unwrap the image element on every
-    // drop, corrupting the structure under the visible href-driven render.
+  it('gives the image child class void as declared, else normalize unwraps it', async () => {
     const result = await consume({ input: jsonInput, editor: {} as Editor })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const data = result!.data as any

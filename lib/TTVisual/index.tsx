@@ -9,6 +9,7 @@ import {
   TTVisualText
 } from './components'
 import { normalizeTTVisual } from './lib/normalizeTTVisual'
+import { transformVisual, revertVisual } from './codec'
 
 export const TTVisual: TBPluginInitFunction = (options) => {
   return {
@@ -41,6 +42,7 @@ export const TTVisual: TBPluginInitFunction = (options) => {
           component: TTVisualText,
           constraints: {
             allowBreak: false,
+            allowInlines: false,
             min: 1,
             max: 1
           }
@@ -51,11 +53,16 @@ export const TTVisual: TBPluginInitFunction = (options) => {
           component: TTVisualByline,
           constraints: {
             allowBreak: false,
+            allowInlines: false,
             min: 1,
             max: 1
           }
         }
       ]
+    },
+    codec: {
+      toElement: transformVisual,
+      fromElement: revertVisual
     }
   }
 }

@@ -1,0 +1,92 @@
+import type { Block } from '@ttab/elephant-api/newsdoc'
+import type { TBElement } from '@ttab/textbit'
+import { toString } from '../shared/toString'
+import { transformSoftcrop, revertSoftcrop } from '../shared/softcrop'
+import { deserializeText, serializeText } from '../shared/serialization'
+import { createBlock } from '../codecKit'
+
+export const transformImage = (element: Block): TBElement => {
+  const { id, data, links, meta } = element
+
+  const properties: Record<string, string> = {
+    rel: links[0].rel,
+    uri: links[0].uri,
+    type: links[0].type,
+    text: data.text,
+    html_caption: data.html_caption,
+    credit: links[0].data.credit,
+    width: data.width,
+    height: data.height,
+    uploadId: links[0].uri.split('/').pop() || '',
+    url: links[0].url,
+    src: links[0].url,
+    ...transformSoftcrop(meta) || {}
+  }
+
+  return {
+    id: id || crypto.randomUUID(), // Must have id, if id is missing positioning in drag'n drop does not work
+    class: 'block',
+    type: 'core/image',
+    properties,
+    children: [
+      {
+        id: '',
+        class: 'void',
+        type: 'core/image/image',
+        children: [{ text: '' }]
+      },
+      {
+        ...deserializeText({ html_caption: data.html_caption, text: data.text || '' }),
+        class: 'text',
+        type: 'core/image/text'
+      },
+      {
+        class: 'text',
+        type: 'core/image/byline',
+        children: [{ text: data.credit ?? '' }]
+      }
+    ]
+  }
+}
+
+export function revertImage(element: TBElement): Block {
+  const { id, properties, children } = element
+  const textNode = (children as TBElement[])?.find((c) => c.type === 'core/image/text')
+  const bylineNode = (children as TBElement[])?.find((c) => c.type === 'core/image/byline')
+  const imageId = toString(properties?.uri).split('core://image/')[1]
+
+
+  const captionText = serializeText(textNode)
+  const bylineText = serializeText(bylineNode)
+
+  const links = [
+    {
+      type: toString(properties?.type),
+      rel: toString(properties?.rel),
+      uri: toString(properties?.uri),
+      uuid: imageId,
+      url: toString(properties?.url) || toString(properties?.href)
+    }
+  ]
+
+  // Not stringified: in the mirror module it is a tree.
+  const html_caption = captionText.html_caption
+  const text = toString(captionText.text)
+
+  const data: Record<string, string> = {
+    ...(html_caption && { html_caption }),
+    text,
+    credit: toString(bylineText.text),
+    height: toString(properties?.height),
+    width: toString(properties?.width)
+  }
+
+
+  return createBlock({
+    id,
+    type: 'core/image',
+    data,
+    links,
+    meta: revertSoftcrop(element)
+  })
+}

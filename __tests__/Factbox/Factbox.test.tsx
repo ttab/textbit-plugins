@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { render, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { Factbox } from '../../lib/Factbox/components/Factbox'

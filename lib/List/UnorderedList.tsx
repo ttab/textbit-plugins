@@ -4,6 +4,7 @@ import { List, ListItem } from './components'
 import { actionHandler } from './lib/actionHandler'
 import { normalizeNode } from './lib/normalizeNode'
 import type { Editor, NodeEntry } from 'slate'
+import { transformUnorderedList, revertList } from './codec'
 
 export const UnorderedList: (options?: { title?: string }) => TBPluginDefinition = (options) => {
   return {
@@ -45,6 +46,10 @@ export const UnorderedList: (options?: { title?: string }) => TBPluginDefinition
           component: ListItem
         }
       ]
+    },
+    codec: {
+      toElement: transformUnorderedList,
+      fromElement: revertList
     }
   }
 }

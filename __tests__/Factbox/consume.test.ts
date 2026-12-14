@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { consume } from '../../lib/Factbox/lib/consume'
 import type { TBResource } from '@ttab/textbit'
 import type { Editor } from 'slate'
+import { errorMatching } from '../../../../testing/errorMatching'
 
 describe('Factbox consume', () => {
   const validInput: TBResource = {
@@ -20,13 +21,13 @@ describe('Factbox consume', () => {
 
   it('throws if input is an array', async () => {
     await expect(consume({ input: [validInput], editor: {} as Editor })).rejects.toThrow(
-      /expected string for consumation, not a list/
+      errorMatching(/expected string for consumation, not a list/)
     )
   })
 
   it('throws if input.data is not a string', async () => {
     await expect(consume({ input: { ...validInput, data: 123 }, editor: {} as Editor })).rejects.toThrow(
-      /expected string for consumation/
+      errorMatching(/expected string for consumation/)
     )
   })
 

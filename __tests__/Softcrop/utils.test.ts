@@ -62,7 +62,7 @@ describe('Softcrop Utilities', () => {
     })
 
     it('should handle edge cases at image boundaries', () => {
-      const clickPosition: Position = { x: 150, y: 75 } // Top-left of image
+      const clickPosition: Position = { x: 150, y: 75 }
 
       const result = clickToFocusPoint(
         clickPosition,
@@ -201,28 +201,26 @@ describe('Softcrop Utilities', () => {
 
   describe('decomposeCropArea', () => {
     describe('when aspect ratios match', () => {
-      it('should return original crop with zero offsets', () => {
-        const containerSize = { width: 800, height: 600 } // 4:3 ratio
-        const targetCrop: SoftcropArea = { x: 0.1, y: 0.2, w: 0.6, h: 0.45 } // Also 4:3 ratio (480x270 pixels)
+      it('should expand height when the crop pixel ratio differs from the container', () => {
+        const containerSize = { width: 800, height: 600 }
+        const targetCrop: SoftcropArea = { x: 0.1, y: 0.2, w: 0.6, h: 0.45 }
 
         const result = decomposeCropArea(containerSize, targetCrop)
 
-        // Note: The actual crop (480x270) has aspect ratio 1.78, container has 1.33
-        // So this will not match and the function will expand the height
         expect(result.baseCrop.x).toBe(0.1)
         expect(result.baseCrop.y).toBe(0.2)
         expect(result.baseCrop.w).toBe(0.6)
-        expect(result.baseCrop.h).toBeCloseTo(0.6) // Expanded from 0.45 to 0.6
+        expect(result.baseCrop.h).toBeCloseTo(0.6)
 
         expect(result.dragOffsets.top).toBe(0)
         expect(result.dragOffsets.right).toBe(0)
-        expect(result.dragOffsets.bottom).toBeCloseTo(0.25) // (0.6 - 0.45) * scale factor
+        expect(result.dragOffsets.bottom).toBeCloseTo(0.25)
         expect(result.dragOffsets.left).toBe(0)
       })
 
       it('should return original crop with zero offsets when ratios truly match', () => {
-        const containerSize = { width: 800, height: 600 } // 4:3 ratio
-        const targetCrop: SoftcropArea = { x: 0.1, y: 0.2, w: 0.4, h: 0.4 } // Still 4:3 ratio
+        const containerSize = { width: 800, height: 600 }
+        const targetCrop: SoftcropArea = { x: 0.1, y: 0.2, w: 0.4, h: 0.4 }
 
         const result = decomposeCropArea(containerSize, targetCrop)
 
@@ -238,18 +236,16 @@ describe('Softcrop Utilities', () => {
 
     describe('when target is proportionally wider than container', () => {
       it('should expand height and add bottom offset', () => {
-        const containerSize = { width: 400, height: 400 } // Square container (1:1)
-        const targetCrop: SoftcropArea = { x: 0.1, y: 0.2, w: 0.8, h: 0.4 } // 2:1 aspect ratio
+        const containerSize = { width: 400, height: 400 }
+        const targetCrop: SoftcropArea = { x: 0.1, y: 0.2, w: 0.8, h: 0.4 }
 
         const result = decomposeCropArea(containerSize, targetCrop)
 
-        // Height should be expanded to maintain aspect ratio
         expect(result.baseCrop.x).toBe(0.1)
         expect(result.baseCrop.y).toBe(0.2)
         expect(result.baseCrop.w).toBe(0.8)
-        expect(result.baseCrop.h).toBeCloseTo(0.8) // Expanded to match aspect ratio
+        expect(result.baseCrop.h).toBeCloseTo(0.8)
 
-        // Should have bottom offset
         expect(result.dragOffsets.top).toBe(0)
         expect(result.dragOffsets.right).toBe(0)
         expect(result.dragOffsets.bottom).toBeCloseTo(0.5)
@@ -258,33 +254,29 @@ describe('Softcrop Utilities', () => {
 
       it('should handle overflow by adjusting y position and splitting offsets', () => {
         const containerSize = { width: 400, height: 400 }
-        const targetCrop: SoftcropArea = { x: 0.1, y: 0.7, w: 0.8, h: 0.4 } // Would overflow bottom
+        const targetCrop: SoftcropArea = { x: 0.1, y: 0.7, w: 0.8, h: 0.4 }
 
         const result = decomposeCropArea(containerSize, targetCrop)
 
-        // Y position should be adjusted to prevent overflow
-        expect(result.baseCrop.y).toBeCloseTo(0.2) // Moved up to fit
-        expect(result.baseCrop.h).toBeCloseTo(0.8) // Expanded height
+        expect(result.baseCrop.y).toBeCloseTo(0.2)
+        expect(result.baseCrop.h).toBeCloseTo(0.8)
 
-        // Offsets should be split between top and bottom
         expect(result.dragOffsets.top).toBeCloseTo(0.625)
       })
     })
 
     describe('when target is proportionally taller than container', () => {
       it('should expand width and add right offset', () => {
-        const containerSize = { width: 400, height: 400 } // Square container (1:1)
-        const targetCrop: SoftcropArea = { x: 0.1, y: 0.2, w: 0.4, h: 0.8 } // 1:2 aspect ratio
+        const containerSize = { width: 400, height: 400 }
+        const targetCrop: SoftcropArea = { x: 0.1, y: 0.2, w: 0.4, h: 0.8 }
 
         const result = decomposeCropArea(containerSize, targetCrop)
 
-        // Width should be expanded to maintain aspect ratio
         expect(result.baseCrop.x).toBe(0.1)
         expect(result.baseCrop.y).toBe(0.2)
-        expect(result.baseCrop.w).toBeCloseTo(0.8) // Expanded to match aspect ratio
+        expect(result.baseCrop.w).toBeCloseTo(0.8)
         expect(result.baseCrop.h).toBe(0.8)
 
-        // Should have right offset
         expect(result.dragOffsets.top).toBe(0)
         expect(result.dragOffsets.right).toBeCloseTo(0.5)
         expect(result.dragOffsets.bottom).toBe(0)
@@ -293,27 +285,24 @@ describe('Softcrop Utilities', () => {
 
       it('should handle overflow by adjusting x position and splitting offsets', () => {
         const containerSize = { width: 400, height: 400 }
-        const targetCrop: SoftcropArea = { x: 0.7, y: 0.1, w: 0.4, h: 0.8 } // Would overflow right
+        const targetCrop: SoftcropArea = { x: 0.7, y: 0.1, w: 0.4, h: 0.8 }
 
         const result = decomposeCropArea(containerSize, targetCrop)
 
-        // X position should be adjusted to prevent overflow
-        expect(result.baseCrop.x).toBeCloseTo(0.2) // Moved left to fit
-        expect(result.baseCrop.w).toBeCloseTo(0.8) // Expanded width
+        expect(result.baseCrop.x).toBeCloseTo(0.2)
+        expect(result.baseCrop.w).toBeCloseTo(0.8)
 
-        // Offsets should be split between left and right
         expect(result.dragOffsets.left).toBeCloseTo(0.625)
       })
     })
 
     describe('edge cases', () => {
-      it('should handle very small aspect ratio differences', () => {
+      it('should treat very small aspect ratio differences as matching', () => {
         const containerSize = { width: 1000, height: 1000 }
-        const targetCrop: SoftcropArea = { x: 0.1, y: 0.1, w: 0.5, h: 0.5001 } // Tiny difference
+        const targetCrop: SoftcropArea = { x: 0.1, y: 0.1, w: 0.5, h: 0.5001 }
 
         const result = decomposeCropArea(containerSize, targetCrop)
 
-        // Should be treated as matching aspect ratio
         expect(result.baseCrop).toEqual(targetCrop)
         expect(result.dragOffsets).toEqual({
           top: 0,
@@ -325,15 +314,15 @@ describe('Softcrop Utilities', () => {
 
       it('should handle extreme aspect ratios', () => {
         const containerSize = { width: 100, height: 100 }
-        const targetCrop: SoftcropArea = { x: 0, y: 0.4, w: 1, h: 0.2 } // Very wide crop (5:1 ratio)
+        const targetCrop: SoftcropArea = { x: 0, y: 0.4, w: 1, h: 0.2 }
 
         const result = decomposeCropArea(containerSize, targetCrop)
 
         expect(result.baseCrop.w).toBe(1)
-        expect(result.baseCrop.h).toBeCloseTo(1) // Should expand to full height
-        expect(result.baseCrop.y).toBeCloseTo(0) // Should be moved to top due to overflow
-        expect(result.dragOffsets.bottom).toBeCloseTo(0.4) // Split evenly due to overflow
-        expect(result.dragOffsets.top).toBeCloseTo(0.4) // Split evenly due to overflow
+        expect(result.baseCrop.h).toBeCloseTo(1)
+        expect(result.baseCrop.y).toBeCloseTo(0)
+        expect(result.dragOffsets.bottom).toBeCloseTo(0.4)
+        expect(result.dragOffsets.top).toBeCloseTo(0.4)
       })
     })
   })

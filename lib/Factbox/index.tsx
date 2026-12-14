@@ -9,6 +9,7 @@ import { consume } from './lib/consume'
 import { FactboxBody } from './components/FactboxBody'
 import { actionHandler } from './lib/actionHandler'
 import { normalizeFactbox } from './lib/normalizeFactbox'
+import { transformFactbox, revertFactbox } from './codec'
 import { BoxIcon } from 'lucide-react'
 
 export const Factbox: TBPluginInitFunction = (options) => {
@@ -81,6 +82,10 @@ export const Factbox: TBPluginInitFunction = (options) => {
           component: FactboxBody
         }
       ]
+    },
+    codec: {
+      toElement: transformFactbox,
+      fromElement: revertFactbox
     }
   }
 }

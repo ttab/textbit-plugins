@@ -53,8 +53,20 @@ const Underline: TBPluginInitFunction = () => {
   }
 }
 
+// A highlight only: the value is `{ id, kind }`, and nothing in the editor resolves the id yet.
+const Comment: TBPluginInitFunction = () => {
+  return {
+    class: 'leaf',
+    name: 'core/comment',
+    getStyle: () => {
+      return 'bg-yellow-200 dark:bg-yellow-700'
+    }
+  }
+}
+
 export {
   Bold,
   Italic,
-  Underline
+  Underline,
+  Comment
 }

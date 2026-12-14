@@ -11,6 +11,7 @@ import { consume } from './lib/consume'
 import { consumes } from './lib/consumes'
 import { normalizeImage } from './lib/normalizeImage'
 import { actionHandler } from './lib/actionHandler'
+import { transformImage, revertImage } from './codec'
 
 export const Image: TBPluginInitFunction = (options) => {
   return {
@@ -56,6 +57,7 @@ export const Image: TBPluginInitFunction = (options) => {
           component: FigureText,
           constraints: {
             allowBreak: false,
+            allowInlines: false,
             min: 1,
             max: 1
           }
@@ -66,11 +68,16 @@ export const Image: TBPluginInitFunction = (options) => {
           component: FigureByline,
           constraints: {
             allowBreak: false,
+            allowInlines: false,
             min: 1,
             max: 1
           }
         }
       ]
+    },
+    codec: {
+      toElement: transformImage,
+      fromElement: revertImage
     }
   }
 }

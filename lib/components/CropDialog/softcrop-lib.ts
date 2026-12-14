@@ -20,13 +20,6 @@ export interface Position {
   y: number
 }
 
-export interface SoftcropConstraints {
-  minScale: number
-  maxScale: number
-  containerSize: ImageDimensions
-  imageDimensions: ImageDimensions
-}
-
 // Convert click position to focus point
 export const clickToFocusPoint = (
   clickPosition: Position,

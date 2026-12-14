@@ -60,7 +60,7 @@ export const Text = ({ children, element, options }: TBComponentProps) => {
   }
 }
 
-export const CharacterCount = ({ element, className, type, countTypes, label }: {
+const CharacterCount = ({ element, className, type, countTypes, label }: {
   element: Element
   type: string
   countTypes: string[]

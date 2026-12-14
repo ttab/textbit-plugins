@@ -1,4 +1,5 @@
 import type { TBComponentProps } from '@ttab/textbit'
+import { useReadOnly } from 'slate-react'
 import { FilePen, X } from 'lucide-react'
 import { FactboxModified } from './FactboxModified'
 import { FactboxHeaderItem } from './FactboxHeaderItem'
@@ -17,6 +18,7 @@ export const Factbox = ({ children, element, options, editor }: TBComponentProps
 
   const removable = options?.removable as boolean ?? false
   const locale = options?.locale as string
+  const readOnly = useReadOnly()
 
   const {
     headerTitle,
@@ -37,7 +39,7 @@ export const Factbox = ({ children, element, options, editor }: TBComponentProps
       <div className='group border-2 rounded border-slate-200'>
         <div
           contentEditable={false}
-          draggable={true}
+          draggable={!readOnly}
           className='flex justify-start items-center m-1 p-2 bg-slate-100 dark:bg-slate-700 border-b-2 border-slate-200 ps-0.5 pb-0.5 pt-px cursor-default'
           onMouseDown={(e) => { e.stopPropagation() }}
         >

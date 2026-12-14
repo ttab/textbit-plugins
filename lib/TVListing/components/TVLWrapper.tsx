@@ -1,4 +1,5 @@
 import type { TBComponentProps, TBElement } from '@ttab/textbit'
+import { useReadOnly } from 'slate-react'
 import { Rows4Icon, XIcon } from 'lucide-react'
 import { Transforms, type Descendant } from 'slate'
 import { createPortal } from 'react-dom'
@@ -8,6 +9,8 @@ import { cn } from '../../cn'
 export const TVLWrapper = ({ editor, children, element, options }: TBComponentProps) => {
   const isFirst = !!editor && !!element && (editor.children as TBElement[])[0]?.id === element.id
   const inDialog = !!options?.inDialog
+  const readOnly = useReadOnly()
+  const draggable = !inDialog && !readOnly
   const uninitialized = !!(element as TBElement | undefined)?.properties?.uninitialized
 
   if (uninitialized) {
@@ -45,10 +48,10 @@ export const TVLWrapper = ({ editor, children, element, options }: TBComponentPr
     <div className={cn('border rounded', !isFirst && !inDialog && 'mt-3')}>
       <div
         contentEditable={false}
-        draggable={!inDialog}
+        draggable={draggable}
         className={cn(
           'flex flex-nowrap justify-between items-center basis-full p-2 bg-slate-300 dark:bg-slate-900',
-          !inDialog && 'cursor-grab'
+          draggable && 'cursor-grab'
         )}
       >
         <div className='flex items-end gap-2'>

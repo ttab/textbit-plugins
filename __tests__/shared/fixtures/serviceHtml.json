@@ -1,0 +1,721 @@
+{
+  "service": "elephant-collab",
+  "commit": "aa69c17",
+  "ref": "aa69c17",
+  "source": "internal/mirror/testdata/html/*.json, verbatim; html is what the service's codec writes for tree, and tree is what it reads from html",
+  "cases": {
+    "comment-all-marks": {
+      "html": "<comment id=\"7\"><span class=\"underline\"><em><strong>allt</strong></em></span></comment>",
+      "tree": [
+        {
+          "element": "comment",
+          "attributes": {
+            "id": "7"
+          },
+          "children": [
+            {
+              "element": "span",
+              "attributes": {
+                "class": "underline"
+              },
+              "children": [
+                {
+                  "element": "em",
+                  "children": [
+                    {
+                      "element": "strong",
+                      "children": [
+                        {
+                          "text": "allt"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "comment-bold-overlap": {
+      "html": "<strong>Han </strong><comment id=\"1234\" kind=\"factcheck\"><strong>sa</strong></comment><comment id=\"1234\" kind=\"factcheck\"> att det var</comment> klart.",
+      "tree": [
+        {
+          "element": "strong",
+          "children": [
+            {
+              "text": "Han "
+            }
+          ]
+        },
+        {
+          "element": "comment",
+          "attributes": {
+            "id": "1234",
+            "kind": "factcheck"
+          },
+          "children": [
+            {
+              "element": "strong",
+              "children": [
+                {
+                  "text": "sa"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "element": "comment",
+          "attributes": {
+            "id": "1234",
+            "kind": "factcheck"
+          },
+          "children": [
+            {
+              "text": " att det var"
+            }
+          ]
+        },
+        {
+          "text": " klart."
+        }
+      ]
+    },
+    "comment-in-link": {
+      "html": "<a href=\"https://example.org/\" id=\"l3\"><comment id=\"9\" kind=\"note\">länken</comment></a>",
+      "tree": [
+        {
+          "element": "a",
+          "attributes": {
+            "href": "https://example.org/",
+            "id": "l3"
+          },
+          "children": [
+            {
+              "element": "comment",
+              "attributes": {
+                "id": "9",
+                "kind": "note"
+              },
+              "children": [
+                {
+                  "text": "länken"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "comment": {
+      "html": "Kommunen bygger ut vattenverket <comment id=\"1234\" kind=\"factcheck\">för att säkra dricksvattnet</comment>.",
+      "tree": [
+        {
+          "text": "Kommunen bygger ut vattenverket "
+        },
+        {
+          "element": "comment",
+          "attributes": {
+            "id": "1234",
+            "kind": "factcheck"
+          },
+          "children": [
+            {
+              "text": "för att säkra dricksvattnet"
+            }
+          ]
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "empty-mark": {
+      "html": "före<strong></strong>efter",
+      "tree": [
+        {
+          "text": "före"
+        },
+        {
+          "element": "strong",
+          "children": []
+        },
+        {
+          "text": "efter"
+        }
+      ]
+    },
+    "empty": {
+      "html": "",
+      "tree": []
+    },
+    "entities-in-marks": {
+      "html": "<strong>R&amp;D</strong> &amp; <comment id=\"a&amp;b\" kind=\"x&quot;y\">&lt;tag&gt;</comment>",
+      "tree": [
+        {
+          "element": "strong",
+          "children": [
+            {
+              "text": "R&D"
+            }
+          ]
+        },
+        {
+          "text": " & "
+        },
+        {
+          "element": "comment",
+          "attributes": {
+            "id": "a&b",
+            "kind": "x\"y"
+          },
+          "children": [
+            {
+              "text": "<tag>"
+            }
+          ]
+        }
+      ]
+    },
+    "entities": {
+      "html": "Tom &amp; Jerry&#39;s &quot;show&quot; &lt;3 &gt; 2",
+      "tree": [
+        {
+          "text": "Tom & Jerry's \"show\" <3 > 2"
+        }
+      ]
+    },
+    "link-encoding": {
+      "html": "<a href=\"https://example.org/s%C3%B6k?q=a%20b&amp;x=&#39;1&#39;#topp\" id=\"l2\">sök</a>",
+      "tree": [
+        {
+          "element": "a",
+          "attributes": {
+            "href": "https://example.org/s%C3%B6k?q=a%20b&x='1'#topp",
+            "id": "l2"
+          },
+          "children": [
+            {
+              "text": "sök"
+            }
+          ]
+        }
+      ]
+    },
+    "link-marks": {
+      "html": "The moon <strong>is</strong> made of <a href=\"https://example.org/\" id=\"l1\"><em>cheese</em> and <strong>milk</strong></a>.",
+      "tree": [
+        {
+          "text": "The moon "
+        },
+        {
+          "element": "strong",
+          "children": [
+            {
+              "text": "is"
+            }
+          ]
+        },
+        {
+          "text": " made of "
+        },
+        {
+          "element": "a",
+          "attributes": {
+            "href": "https://example.org/",
+            "id": "l1"
+          },
+          "children": [
+            {
+              "element": "em",
+              "children": [
+                {
+                  "text": "cheese"
+                }
+              ]
+            },
+            {
+              "text": " and "
+            },
+            {
+              "element": "strong",
+              "children": [
+                {
+                  "text": "milk"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "link-without-id": {
+      "html": "<a href=\"https://example.org/\">utan id</a>",
+      "tree": [
+        {
+          "element": "a",
+          "attributes": {
+            "href": "https://example.org/"
+          },
+          "children": [
+            {
+              "text": "utan id"
+            }
+          ]
+        }
+      ]
+    },
+    "link": {
+      "html": "Läs <a href=\"https://www.tt.se/nyheter\" id=\"l1\">mer här</a>.",
+      "tree": [
+        {
+          "text": "Läs "
+        },
+        {
+          "element": "a",
+          "attributes": {
+            "href": "https://www.tt.se/nyheter",
+            "id": "l1"
+          },
+          "children": [
+            {
+              "text": "mer här"
+            }
+          ]
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "marks-nested": {
+      "html": "<span class=\"underline\"><em><strong>allt</strong></em></span> och <em><strong>två</strong></em>",
+      "tree": [
+        {
+          "element": "span",
+          "attributes": {
+            "class": "underline"
+          },
+          "children": [
+            {
+              "element": "em",
+              "children": [
+                {
+                  "element": "strong",
+                  "children": [
+                    {
+                      "text": "allt"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": " och "
+        },
+        {
+          "element": "em",
+          "children": [
+            {
+              "element": "strong",
+              "children": [
+                {
+                  "text": "två"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "marks-split": {
+      "html": "<em>en </em><em><strong>fet</strong></em><em> kursiv</em>",
+      "tree": [
+        {
+          "element": "em",
+          "children": [
+            {
+              "text": "en "
+            }
+          ]
+        },
+        {
+          "element": "em",
+          "children": [
+            {
+              "element": "strong",
+              "children": [
+                {
+                  "text": "fet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "element": "em",
+          "children": [
+            {
+              "text": " kursiv"
+            }
+          ]
+        }
+      ]
+    },
+    "marks": {
+      "html": "Det <strong>var</strong> <em>en</em> <span class=\"underline\">gång</span>.",
+      "tree": [
+        {
+          "text": "Det "
+        },
+        {
+          "element": "strong",
+          "children": [
+            {
+              "text": "var"
+            }
+          ]
+        },
+        {
+          "text": " "
+        },
+        {
+          "element": "em",
+          "children": [
+            {
+              "text": "en"
+            }
+          ]
+        },
+        {
+          "text": " "
+        },
+        {
+          "element": "span",
+          "attributes": {
+            "class": "underline"
+          },
+          "children": [
+            {
+              "text": "gång"
+            }
+          ]
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "name-with-nbsp": {
+      "html": "<td x y=\"1\">a</td x>",
+      "tree": [
+        {
+          "element": "td x",
+          "attributes": {
+            "y": "1"
+          },
+          "children": [
+            {
+              "text": "a"
+            }
+          ]
+        }
+      ]
+    },
+    "nbsp": {
+      "html": "1|818 kronor, J|D och 5 000 meter",
+      "tree": [
+        {
+          "text": "1|818 kronor, J|D och 5 000 meter"
+        }
+      ]
+    },
+    "plain": {
+      "html": "Kommunen bygger ut vattenverket.",
+      "tree": [
+        {
+          "text": "Kommunen bygger ut vattenverket."
+        }
+      ]
+    },
+    "table-attribute-order": {
+      "html": "<tr><td rowspan=\"2\" colspan=\"3\">x</td></tr>",
+      "tree": [
+        {
+          "element": "tr",
+          "children": [
+            {
+              "element": "td",
+              "attributes": {
+                "rowspan": "2",
+                "colspan": "3"
+              },
+              "children": [
+                {
+                  "text": "x"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "table-empty-row": {
+      "html": "<tr></tr><tr><td>x</td></tr>",
+      "tree": [
+        {
+          "element": "tr",
+          "children": []
+        },
+        {
+          "element": "tr",
+          "children": [
+            {
+              "element": "td",
+              "children": [
+                {
+                  "text": "x"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "table-entities": {
+      "html": "<tr><td>R&amp;D</td><td>&lt;5 &gt; 3 &quot;q&quot; &#39;s&#39;</td></tr>",
+      "tree": [
+        {
+          "element": "tr",
+          "children": [
+            {
+              "element": "td",
+              "children": [
+                {
+                  "text": "R&D"
+                }
+              ]
+            },
+            {
+              "element": "td",
+              "children": [
+                {
+                  "text": "<5 > 3 \"q\" 's'"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "table-header-cells": {
+      "html": "<tr><th>Lag</th><th>Poäng</th></tr><tr><td>AIK</td><td>12</td></tr>",
+      "tree": [
+        {
+          "element": "tr",
+          "children": [
+            {
+              "element": "th",
+              "children": [
+                {
+                  "text": "Lag"
+                }
+              ]
+            },
+            {
+              "element": "th",
+              "children": [
+                {
+                  "text": "Poäng"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "element": "tr",
+          "children": [
+            {
+              "element": "td",
+              "children": [
+                {
+                  "text": "AIK"
+                }
+              ]
+            },
+            {
+              "element": "td",
+              "children": [
+                {
+                  "text": "12"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "table-row": {
+      "html": "<tr><td>a</td><td colspan=\"2\">b</td></tr>",
+      "tree": [
+        {
+          "element": "tr",
+          "children": [
+            {
+              "element": "td",
+              "children": [
+                {
+                  "text": "a"
+                }
+              ]
+            },
+            {
+              "element": "td",
+              "attributes": {
+                "colspan": "2"
+              },
+              "children": [
+                {
+                  "text": "b"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "table-sections": {
+      "html": "<thead><tr><th>a</th></tr></thead><tbody><tr><td>1</td></tr></tbody>",
+      "tree": [
+        {
+          "element": "thead",
+          "children": [
+            {
+              "element": "tr",
+              "children": [
+                {
+                  "element": "th",
+                  "children": [
+                    {
+                      "text": "a"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "element": "tbody",
+          "children": [
+            {
+              "element": "tr",
+              "children": [
+                {
+                  "element": "td",
+                  "children": [
+                    {
+                      "text": "1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "unknown-elements": {
+      "html": "<b>fet</b> <i>kursiv</i> <u>under</u> H<sub>2</sub>O <vendor-x data-y=\"1\">z</vendor-x>",
+      "tree": [
+        {
+          "element": "b",
+          "children": [
+            {
+              "text": "fet"
+            }
+          ]
+        },
+        {
+          "text": " "
+        },
+        {
+          "element": "i",
+          "children": [
+            {
+              "text": "kursiv"
+            }
+          ]
+        },
+        {
+          "text": " "
+        },
+        {
+          "element": "u",
+          "children": [
+            {
+              "text": "under"
+            }
+          ]
+        },
+        {
+          "text": " H"
+        },
+        {
+          "element": "sub",
+          "children": [
+            {
+              "text": "2"
+            }
+          ]
+        },
+        {
+          "text": "O "
+        },
+        {
+          "element": "vendor-x",
+          "attributes": {
+            "data-y": "1"
+          },
+          "children": [
+            {
+              "text": "z"
+            }
+          ]
+        }
+      ]
+    },
+    "void-written": {
+      "html": "a<br></br>b<img src=\"x\"></img>c",
+      "tree": [
+        {
+          "text": "a"
+        },
+        {
+          "element": "br",
+          "children": []
+        },
+        {
+          "text": "b"
+        },
+        {
+          "element": "img",
+          "attributes": {
+            "src": "x"
+          },
+          "children": []
+        },
+        {
+          "text": "c"
+        }
+      ]
+    }
+  }
+}

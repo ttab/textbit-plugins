@@ -5,6 +5,7 @@ import { actionHandler } from './lib/actionHandler'
 import { normalizeNode } from './lib/normalizeNode'
 import type { Editor, NodeEntry } from 'slate'
 import type { TBPluginDefinition } from '@ttab/textbit'
+import { transformOrderedList, revertList } from './codec'
 
 export const OrderedList: (options?: { title?: string }) => TBPluginDefinition = (options) => {
 
@@ -47,6 +48,10 @@ export const OrderedList: (options?: { title?: string }) => TBPluginDefinition =
           component: ListItem
         }
       ]
+    },
+    codec: {
+      toElement: transformOrderedList,
+      fromElement: revertList
     }
   }
 }

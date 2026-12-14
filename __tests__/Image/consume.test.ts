@@ -1,6 +1,8 @@
+// @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { consume } from '../../lib/Image/lib/consume'
 import type { Editor } from 'slate'
+import { errorMatching } from '../../../../testing/errorMatching'
 
 describe('Image consume', () => {
   const editor = {} as Editor
@@ -74,13 +76,12 @@ describe('Image consume', () => {
       vi.useRealTimers()
     })
 
-    it('returns 3 children including byline', async () => {
+    it('returns 3 children including byline once the 1s image settle delay passes', async () => {
       const file = new File(['pixels'], 'photo.png', { type: 'image/png' })
       const input = { source: '', type: 'file', data: file }
 
       const promise = consume({ input, editor })
 
-      // Flush microtasks for ImageMock.onload, then advance timer for window.setTimeout(resolve, 1000)
       await vi.advanceTimersByTimeAsync(1100)
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -98,11 +99,13 @@ describe('Image consume', () => {
   })
 
   it('throws on array input', async () => {
-    await expect(consume({ input: [], editor })).rejects.toThrow(/not a list/)
+    await expect(consume({ input: [], editor })).rejects.toThrow(errorMatching(/not a list/))
   })
 
   it('throws on non-file non-string input', async () => {
     const input = { source: '', type: 'file', data: 123 }
-    await expect(consume({ input, editor })).rejects.toThrow(/expected File or string/)
+    await expect(consume({ input, editor })).rejects.toThrow(
+      errorMatching(/expected File or string/)
+    )
   })
 })

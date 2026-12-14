@@ -1,4 +1,5 @@
 import type { TBComponentProps } from '@ttab/textbit'
+import { useReadOnly } from 'slate-react'
 import { useEffect, useRef, useState } from 'react'
 import { Element, Transforms } from 'slate'
 import { CropDialog } from '../../components/CropDialog/CropDialog'
@@ -9,6 +10,7 @@ import { VisualFocus } from '../../components/CropDialog/VisualFocus'
 export const FigureImage = ({ editor, children, rootNode, options }: TBComponentProps) => {
   const { properties = {} } = Element.isElement(rootNode) ? rootNode : {}
   const enableCrop: boolean = options?.enableCrop as boolean ?? true
+  const readOnly = useReadOnly()
 
   const getImageSrc = options?.getImageSrc as
     ((properties: Record<string, unknown>) => string | Promise<string>) | undefined
@@ -42,7 +44,7 @@ export const FigureImage = ({ editor, children, rootNode, options }: TBComponent
   const focus = parseFocusString(focusStr)
 
   return (
-    <div contentEditable={false} draggable={true}>
+    <div contentEditable={false} draggable={!readOnly}>
       <div ref={imgContainerRef} className='relative rounded rounded-xs overflow-hidden'>
         {/* Full image */}
         <img width='100%' src={resolvedSrc} />

@@ -5,6 +5,7 @@ import { FileTypeCornerIcon } from 'lucide-react'
 import { TextRole } from './components/TextRole'
 import { Text as TextComponent } from './components/Text'
 import { normalizePrintText } from './lib/normalizePrintText'
+import { transformPrintText, revertPrintText } from './codec'
 
 export const PrintText: TBPluginInitFunction = (options) => {
   return {
@@ -47,6 +48,10 @@ export const PrintText: TBPluginInitFunction = (options) => {
           }
         }
       ]
+    },
+    codec: {
+      toElement: transformPrintText,
+      fromElement: revertPrintText
     }
   }
 }

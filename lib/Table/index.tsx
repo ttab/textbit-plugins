@@ -6,6 +6,7 @@ import {
 } from './components'
 import { consumes } from './lib/consumes'
 import { consume } from './lib/consume'
+import { transformTable, revertTable } from './codec'
 
 export const Table: TBPluginInitFunction = () => {
   return {
@@ -38,6 +39,10 @@ export const Table: TBPluginInitFunction = () => {
           ]
         }
       ]
+    },
+    codec: {
+      toElement: transformTable,
+      fromElement: revertTable
     }
   }
 }

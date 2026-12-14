@@ -6,8 +6,9 @@ export default defineConfig({
   plugins: [react()],
   test: {
     globals: true,
-    environment: 'jsdom',
+    environment: 'node',
     setupFiles: './__tests__/setup.ts',
+    taskTitleValueFormatTruncate: 0,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html']
