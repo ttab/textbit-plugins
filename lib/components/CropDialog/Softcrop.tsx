@@ -155,12 +155,17 @@ const Softcrop = forwardRef<SoftcropRef, SoftcropProps>(({
     setImageLoaded(true)
   }, [])
 
-  // Fire onReady when component becomes ready
+  const onReadyRef = useRef(onReady)
+  useEffect(() => {
+    onReadyRef.current = onReady
+  }, [onReady])
+
+  // Once per ready: a parent re-render hands a new onReady, which would reset a crop in progress
   useEffect(() => {
     if (isReady) {
-      setTimeout(() => onReady?.(), 0)
+      setTimeout(() => onReadyRef.current?.(), 0)
     }
-  }, [isReady, onReady])
+  }, [isReady])
 
   // Handle container resize
   useEffect(() => {

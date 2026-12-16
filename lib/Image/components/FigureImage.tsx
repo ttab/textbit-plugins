@@ -1,14 +1,15 @@
 import type { TBComponentProps } from '@ttab/textbit'
 import { useReadOnly } from 'slate-react'
 import { useEffect, useRef, useState } from 'react'
-import { Element, Transforms } from 'slate'
+import { Transforms } from 'slate'
 import { CropDialog } from '../../components/CropDialog/CropDialog'
 import { parseCropString, parseFocusString } from '../../components/CropDialog/softcrop-lib'
 import { VisualCrop } from '../../components/CropDialog/VisualCrop'
 import { VisualFocus } from '../../components/CropDialog/VisualFocus'
+import { useRootProperties } from '../../components/useRootProperties'
 
 export const FigureImage = ({ editor, children, rootNode, options }: TBComponentProps) => {
-  const { properties = {} } = Element.isElement(rootNode) ? rootNode : {}
+  const properties = useRootProperties(rootNode)
   const enableCrop: boolean = options?.enableCrop as boolean ?? true
   const readOnly = useReadOnly()
 
@@ -75,8 +76,7 @@ export const FigureImage = ({ editor, children, rootNode, options }: TBComponent
                   editor,
                   {
                     properties: {
-                      // @ts-expect-error TODO: overhaul of typings
-                      ...rootNode.properties,
+                      ...properties,
                       crop: cropString,
                       focus: focusString
                     }

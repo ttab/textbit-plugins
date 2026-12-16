@@ -2,7 +2,8 @@
 import { render } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import type { TBComponentProps, TBElement } from '@ttab/textbit'
-import type { Editor } from 'slate'
+import { createEditor, type Descendant } from 'slate'
+import { Slate, withReact } from 'slate-react'
 import { TTVisualImage } from '../../lib/TTVisual/components/TTVisualImage'
 
 const visual = (properties: Record<string, string>): TBElement => ({
@@ -15,14 +16,19 @@ const visual = (properties: Record<string, string>): TBElement => ({
 
 const srcOf = (properties: Record<string, string>, options: Record<string, unknown>) => {
   const rootNode = visual(properties)
+  const editor = withReact(createEditor())
   const props: TBComponentProps = {
-    editor: {} as Editor,
+    editor,
     children: [],
     element: rootNode.children[0] as TBElement,
     rootNode,
     options
   }
-  const { container } = render(<TTVisualImage {...props} />)
+  const { container } = render(
+    <Slate editor={editor} initialValue={[rootNode] as Descendant[]}>
+      <TTVisualImage {...props} />
+    </Slate>
+  )
   const img = container.querySelector('img')
   if (!img) throw new Error('TTVisualImage rendered no img')
   return img.getAttribute('src')

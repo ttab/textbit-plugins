@@ -1,5 +1,15 @@
 # @ttab/textbit-plugins
 
+## 1.9.1
+
+### Patch Changes
+
+- An image or tt/visual shows the crop its block holds now: a saved crop no longer leaves the
+  previous one drawn until the page is reloaded, and a crop is saved onto the block's current
+  properties rather than the ones it first rendered with. The crop dialog starts from the stored
+  crop once when it opens, so a re-render while cropping no longer throws the crop in progress
+  back to where it started.
+
 ## 1.9.0
 
 ### Minor Changes
